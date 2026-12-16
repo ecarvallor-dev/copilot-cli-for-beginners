@@ -78,3 +78,47 @@ def test_remove_book_invalid():
     collection = BookCollection()
     result = collection.remove_book("Nonexistent Book")
     assert result is False
+
+
+def test_find_by_year_range_returns_inclusive_matches():
+    collection = BookCollection()
+    collection.add_book("The Hobbit", "J.R.R. Tolkien", 1937)
+    collection.add_book("1984", "George Orwell", 1949)
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    books = collection.find_by_year_range(1949, 1965)
+
+    assert [book.title for book in books] == ["1984", "Dune"]
+
+
+@pytest.mark.parametrize(
+    ("start_year", "end_year"),
+    [
+        pytest.param(0, 2024, id="start-year-zero"),
+        pytest.param(1900, -1, id="end-year-negative"),
+    ],
+)
+def test_find_by_year_range_rejects_non_positive_years(
+    start_year: int,
+    end_year: int,
+) -> None:
+    collection = BookCollection()
+
+    with pytest.raises(ValueError, match="positive integers"):
+        collection.find_by_year_range(start_year, end_year)
+
+
+def test_find_by_year_range_rejects_reversed_range():
+    collection = BookCollection()
+
+    with pytest.raises(ValueError, match="Start year"):
+        collection.find_by_year_range(2000, 1990)
+
+
+def test_find_by_year_range_returns_empty_list_for_no_matches():
+    collection = BookCollection()
+    collection.add_book("Dune", "Frank Herbert", 1965)
+
+    books = collection.find_by_year_range(2000, 2020)
+
+    assert books == []

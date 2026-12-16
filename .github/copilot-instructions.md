@@ -6,6 +6,13 @@ These instructions guide GitHub Copilot when working in this repository.
 
 This is a **beginner-friendly educational course** teaching GitHub Copilot CLI. The repo contains Markdown chapters (00–07), Python/C#/JavaScript sample apps, and supporting assets (images, demo GIFs, glossary). It is **not** a software product — it is technical courseware.
 
+## Architecture
+
+- The root `README.md` links the sequential chapters (00–07). Each chapter teaches a Copilot CLI workflow using course text, runnable examples, assignments, and demo assets.
+- The primary learning sample is the Python book collection app. `book_app.py` is its CLI entry point, `books.py` contains the book model and collection/persistence logic, and `utils.py` contains menu, input, and display helpers.
+- JavaScript and C# versions of the book collection app are separate implementations with their own tests; they are not shared libraries.
+- `.github/scripts/` contains course-content tooling. The root npm `release` script generates demo recordings and verifies their GIFs.
+
 ## Writing Conventions
 
 - **Audience**: Beginners with no AI/ML experience. Explain every technical term on first use.
@@ -31,6 +38,39 @@ These patterns were mined from actual PR review feedback and represent recurring
 - **Test framework**: pytest — test files go in `samples/book-app-project/tests/` and follow `test_*.py` naming.
 - **Python version**: 3.10+ (per `samples/book-app-project/pyproject.toml`).
 - **Intentional bugs**: Files in `samples/book-app-buggy/` and `samples/buggy-code/` contain **deliberate bugs** for exercises. Never fix them.
+
+## Build, Test, and Lint
+
+Run repository commands from the repository root unless noted.
+
+- Install root npm dependencies with `npm install`.
+- Generate demo tapes/GIFs and verify them with `npm run release`. This requires VHS, ffmpeg, tesseract, gifsicle, and a signed-in Copilot CLI.
+- Run the chapter-header generator with `npm run release:ci`.
+- There is no root lint or test script configured in `package.json`.
+
+Run tests for each sample with its own toolchain:
+
+```bash
+# Python (pytest)
+python -m pytest samples/book-app-project/tests/
+python -m pytest samples/book-app-project/tests/test_books.py::test_add_book
+
+# JavaScript (Node's built-in test runner)
+cd samples/book-app-project-js
+npm test
+
+# C# (xUnit)
+dotnet test samples/book-app-project-cs/Tests/BookApp.Tests.csproj
+dotnet test samples/book-app-project-cs/Tests/BookApp.Tests.csproj --filter "FullyQualifiedName~AddBook_ShouldAddAndPersist"
+```
+
+Build the C# sample with `dotnet build samples/book-app-project-cs/BookApp.csproj`. The Python and JavaScript samples do not define a separate build step.
+
+## Cross-File Conventions
+
+- The scoped rules in `.github/instructions/python-standards.instructions.md` apply to Python files: type hints on every function signature, PEP 8, specific exception handling, and input validation.
+- Python tests belong in `samples/book-app-project/tests/`. They redirect `DATA_FILE` to a temporary file so tests do not change the sample's `data.json`.
+- When changing the primary sample, keep its tests and the chapters that teach from it consistent. The maintenance matrix below identifies related files for other changes.
 
 ## Chapter Structure
 
