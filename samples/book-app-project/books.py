@@ -45,8 +45,9 @@ class BookCollection:
         return self.books
 
     def find_book_by_title(self, title: str) -> Optional[Book]:
+        normalized_title = title.strip().lower()
         for book in self.books:
-            if book.title.lower() == title.lower():
+            if book.title.lower() == normalized_title:
                 return book
         return None
 
