@@ -1,12 +1,13 @@
 import sys
-from books import BookCollection
+
+from books import Book, BookCollection
 
 
 # Global collection instance
 collection = BookCollection()
 
 
-def show_books(books):
+def show_books(books: list[Book]) -> None:
     """Display books in a user-friendly format."""
     if not books:
         print("No books found.")
@@ -21,12 +22,12 @@ def show_books(books):
     print()
 
 
-def handle_list():
+def handle_list() -> None:
     books = collection.list_books()
     show_books(books)
 
 
-def handle_add():
+def handle_add() -> None:
     print("\nAdd a New Book\n")
 
     title = input("Title: ").strip()
@@ -37,11 +38,11 @@ def handle_add():
         year = int(year_str) if year_str else 0
         collection.add_book(title, author, year)
         print("\nBook added successfully.\n")
-    except ValueError as e:
-        print(f"\nError: {e}\n")
+    except ValueError as error:
+        print(f"\nError: {error}\n")
 
 
-def handle_remove():
+def handle_remove() -> None:
     print("\nRemove a Book\n")
 
     title = input("Enter the title of the book to remove: ").strip()
@@ -50,7 +51,7 @@ def handle_remove():
     print("\nBook removed if it existed.\n")
 
 
-def handle_find():
+def handle_find() -> None:
     print("\nFind Books by Author\n")
 
     author = input("Author name: ").strip()
@@ -59,7 +60,7 @@ def handle_find():
     show_books(books)
 
 
-def handle_search_year():
+def handle_search_year() -> None:
     print("\nSearch Books by Year Range\n")
 
     start_year_str = input("Start year: ").strip()
@@ -70,11 +71,11 @@ def handle_search_year():
         end_year = int(end_year_str)
         books = collection.find_by_year_range(start_year, end_year)
         show_books(books)
-    except ValueError as e:
-        print(f"\nError: {e}\n")
+    except ValueError as error:
+        print(f"\nError: {error}\n")
 
 
-def show_help():
+def show_help() -> None:
     print("""
 Book Collection Helper
 
@@ -88,7 +89,7 @@ Commands:
 """)
 
 
-def main():
+def main() -> None:
     if len(sys.argv) < 2:
         show_help()
         return
